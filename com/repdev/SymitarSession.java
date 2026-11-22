@@ -44,10 +44,11 @@ public abstract class SymitarSession {
 	 * @param aixPassword
 	 * @param sym
 	 * @param userID
+	 * @param usingDHCP
 	 * @return SessionError
 	 */
-	public abstract SessionError connect(String server, int port, String aixUsername, String aixPassword, int sym, String userID);
-	
+	public abstract SessionError connect(String server, int port, String aixUsername, String aixPassword, int sym, String userID, boolean usingDHCP);
+		
 	/**
 	 * After a failed login, using connect, to the SYM you can retry multiple times.
 	 *

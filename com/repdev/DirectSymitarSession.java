@@ -26,6 +26,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
+import java.net.InetAddress;
 import java.net.Socket;
 import java.net.UnknownHostException;
 import java.text.DecimalFormat;
@@ -37,7 +38,6 @@ import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.MessageBox;
@@ -64,6 +64,7 @@ public class DirectSymitarSession extends SymitarSession {
 	boolean loggedInAIX = false;
 	boolean useSSH = false;
 	boolean passWillExpire = false;
+	String pcHostName="";//TEST: blank this out
 	Process p;
 	int actualSym = -1;
 	int consoleNum = -1;
@@ -142,7 +143,7 @@ public class DirectSymitarSession extends SymitarSession {
 	}
 	
 	@Override
-	public SessionError connect(String server, int port, String aixUsername, String aixPassword, int sym, String userID) {
+	public SessionError connect(String server, int port, String aixUsername, String aixPassword, int sym, String userID, boolean usingDHCP) {
 		File traceFile = new File("fulltrace." + Integer.toString(sym) + ".txt");
 		if(traceFile.exists()){
 			bFullTrace = true;
@@ -160,6 +161,24 @@ public class DirectSymitarSession extends SymitarSession {
 				traceLog("   ***   MAKE SURE TO DELETE THIS FILE WHEN DONE, OR IT MAY SLOW DOWN YOUR CONNECTION ! ! !   ***\n\n");
 			} catch (FileNotFoundException e) {
 				e.printStackTrace();
+			}
+		}
+		
+		pcHostName = "";
+
+		if(usingDHCP) {
+			try {
+				// Retrieve local host information
+				InetAddress localHost = InetAddress.getLocalHost();
+				String sHostname = localHost.getHostName();
+				// If there is a dot domain, truncate it
+				if(sHostname.contains(".")) {
+					sHostname = sHostname.substring(0,sHostname.indexOf("."));
+				}
+				pcHostName = " LOGINHOST=" + sHostname;
+				System.out.println("Using DHCP: " + pcHostName);
+			} catch (UnknownHostException e) {
+				System.err.println("Hostname could not be resolved: " + e.getMessage());
 			}
 		}
 		
@@ -253,7 +272,7 @@ public class DirectSymitarSession extends SymitarSession {
 				}
 			}
 
-			write("WINDOWSLEVEL=3\n");
+			write("WINDOWSLEVEL=3" + pcHostName + "\n");
 			
 			temp = readUntil("$ ", "SymStart~Global", "Selection :", "no longer supported!","Logins not allowed from host: ","Your password has expired.","Your password will expire:","invalid login name or password");
 			System.out.println(temp);

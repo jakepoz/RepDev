@@ -269,7 +269,7 @@ public class RepDevMain {
 				session = new DirectSymitarSession();
 
 			if (SESSION_INFO.get(sym) == null) {
-				SessionInfo si = new SessionInfo("", "", "", "", "");
+				SessionInfo si = new SessionInfo("", "", "", "", "", false);
 				SESSION_INFO.put(sym, si);
 			} else {
 				session.setServer(SESSION_INFO.get(sym).getServer());

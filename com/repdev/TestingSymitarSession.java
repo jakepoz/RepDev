@@ -38,7 +38,7 @@ public class TestingSymitarSession extends SymitarSession {
 	int repGenRun = -1;
 
 	@Override
-	public SessionError connect(String server, int port, String aixUsername, String aixPassword, int sym, String userID) {
+	public SessionError connect(String server, int port, String aixUsername, String aixPassword, int sym, String userID, boolean usingDHCP) {
 		this.sym = sym;
 		this.aixUsername = aixUsername;
 		this.aixPassword = aixPassword;

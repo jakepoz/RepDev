@@ -52,6 +52,7 @@ public class SymLoginShell {
 	public static String lastUsername = Config.getLastUsername() == null ? "" : Config.getLastUsername();
 	public static String lastPassword = (RepDevMain.DEVELOPER && Config.getLastPassword() != null) ? Config.getLastPassword() : "";
 	public static String lastUserID = (RepDevMain.DEVELOPER && Config.getLastUserID() != null) ? Config.getLastUserID() : "";
+	public static boolean usingDHCP = false;
 	
 	private void create(Shell parent, int inSym) {
 		result = -1;
@@ -66,6 +67,7 @@ public class SymLoginShell {
 		if (inSym != -1) {
 			if (!RepDevMain.SESSION_INFO.get(inSym).getServer().equals("")) lastServer = RepDevMain.SESSION_INFO.get(inSym).getServer();
 			
+			// Check if RepDev SSO is used
 			if (RepDevMain.MASTER_PASSWORD_HASH != null && RepDevMain.MASTER_PASSWORD_HASH.length > 0) {
 				if (!RepDevMain.SESSION_INFO.get(inSym).getAixUserName().equals("")){
 					lastUsername = RepDevMain.SESSION_INFO.get(inSym).getAixUserName();
@@ -73,6 +75,7 @@ public class SymLoginShell {
 					lastUserID = RepDev_SSO.decrypt(RepDevMain.MASTER_PASSWORD_HASH, RepDevMain.SESSION_INFO.get(inSym).getUserID());
 				}
 			}
+			usingDHCP = RepDevMain.SESSION_INFO.get(inSym).isUsingDHCP();
 		}
 		
 		FormLayout layout = new FormLayout();
@@ -92,6 +95,9 @@ public class SymLoginShell {
 
 		Label symLabel = new Label(shell, SWT.NONE);
 		symLabel.setText("Sym:");
+
+		Label usingDHCPLabel = new Label(shell, SWT.NONE);
+		usingDHCPLabel.setText("Using DHCP:");
 
 		Label aixUserLabel = new Label(shell, SWT.NONE);
 		aixUserLabel.setText("AIX Username:");
@@ -119,6 +125,9 @@ public class SymLoginShell {
 		} catch (Exception ex) {
 			
 		}*/
+		
+		final Button usingDHCPChk = new Button(shell, SWT.CHECK);
+		usingDHCPChk.setSelection(usingDHCP);
 		
 		final Text aixUserText = new Text(shell, SWT.BORDER);
 		aixUserText.setText(lastUsername);
@@ -149,6 +158,7 @@ public class SymLoginShell {
 				aixUsername = aixUserText.getText().trim();
 				aixPassword = aixPasswordText.getText().trim();
 				userID = userIDText.getText().trim();
+				usingDHCP = usingDHCPChk.getSelection();
 
 				if (!RepDev_SSO.isLoggedIn()) {
 					lastUsername = aixUsername;
@@ -214,11 +224,23 @@ public class SymLoginShell {
 		data.left = new FormAttachment(0);
 		data.top = new FormAttachment(symText);
 		data.width = LABEL_WIDTH;
+		usingDHCPLabel.setLayoutData(data);
+
+		data = new FormData();
+		data.left = new FormAttachment(usingDHCPLabel);
+		data.top = new FormAttachment(symText);
+		data.height = 25;
+		usingDHCPChk.setLayoutData(data);
+
+		data = new FormData();
+		data.left = new FormAttachment(0);
+		data.top = new FormAttachment(usingDHCPChk);
+		data.width = LABEL_WIDTH;
 		aixUserLabel.setLayoutData(data);
 
 		data = new FormData();
 		data.left = new FormAttachment(aixUserLabel);
-		data.top = new FormAttachment(symText);
+		data.top = new FormAttachment(usingDHCPChk);
 		data.right = new FormAttachment(100);
 		aixUserText.setLayoutData(data);
 
@@ -271,7 +293,7 @@ public class SymLoginShell {
 				session = new DirectSymitarSession();
 
 			RepDevMain.SYMITAR_SESSIONS.put(sym, session);
-			RepDevMain.SESSION_INFO.put(sym, new SessionInfo("", "", "", "", ""));
+			RepDevMain.SESSION_INFO.put(sym, new SessionInfo("", "", "", "", "", false));
 		}
 
 		if (session.isConnected()) {
@@ -280,7 +302,7 @@ public class SymLoginShell {
 		}
 		
 		((DirectSymitarSession)session).enableKeepAlive(Config.getNeverTerminate(), Config.getTerminateHour(),Config.getTerminateMinute());
-		SessionError error = session.connect(server, Config.getPort(), aixUsername, aixPassword, sym, userID);
+		SessionError error = session.connect(server, Config.getPort(), aixUsername, aixPassword, sym, userID, usingDHCP);
 		int retry=0;
 		while(error == SessionError.USERID_INVALID){
 			retry++;
@@ -305,6 +327,7 @@ public class SymLoginShell {
 			}
 			//TODO: encrypt and stuff passwords here
 			RepDevMain.SESSION_INFO.get(sym).setServer(server);
+			RepDevMain.SESSION_INFO.get(sym).setIsUsingDHCP(usingDHCP);
 			if (RepDev_SSO.isLoggedIn()) {
 				RepDevMain.SESSION_INFO.get(sym).setCredential(aixUsername, RepDev_SSO.encrypt(RepDevMain.MASTER_PASSWORD_HASH, aixPassword), RepDev_SSO.encrypt(RepDevMain.MASTER_PASSWORD_HASH, userID));
 			}

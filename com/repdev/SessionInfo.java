@@ -7,24 +7,27 @@ public class SessionInfo implements Serializable {
 	 * 
 	 */
 	protected String description = "", server = "", aixUsername = "", aixPassword = "", userID = "";
+	protected boolean usingDHCP = false;
 	private static final long serialVersionUID = 3L;
 	public SessionInfo() {
 	}
 
-	public SessionInfo(String description, String server, String aixUsername, String aixPassword, String userID) {
+	public SessionInfo(String description, String server, String aixUsername, String aixPassword, String userID, boolean usingDHCP) {
 		this.description = description;
 		this.server = server;
 		this.aixUsername = aixUsername;
 		this.aixPassword = aixPassword;
 		this.userID = userID;
+		this.usingDHCP = usingDHCP;
 	}
 
-	public SessionInfo(String description, SymitarSession session) {
+	public SessionInfo(String description, SymitarSession session, boolean usingDHCP) {
 		this.description = description;
 		this.server = session.server;
 		this.aixUsername = session.aixUsername;
 		this.aixPassword = session.aixPassword;
 		this.userID = session.userID;
+		this.usingDHCP = usingDHCP;
 	}
 
 	public SessionInfo(SessionInfo si) {
@@ -33,6 +36,7 @@ public class SessionInfo implements Serializable {
 		this.aixUsername = si.aixUsername;
 		this.aixPassword = si.aixPassword;
 		this.userID = si.userID;
+		this.usingDHCP = si.usingDHCP;
 	}
 
 	public String getDescription() {
@@ -73,6 +77,14 @@ public class SessionInfo implements Serializable {
 
 	public void setUserID(String userID) {
 		this.userID = userID;
+	}
+	
+	public boolean isUsingDHCP() {
+		return usingDHCP;
+	}
+	
+	public void setIsUsingDHCP(boolean usingDHCP) {
+		this.usingDHCP = usingDHCP;
 	}
 	
 	public void setCredential(String  aixUsername, String aixPassword, String userID) {
