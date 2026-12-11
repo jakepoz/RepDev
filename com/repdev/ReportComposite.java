@@ -176,7 +176,7 @@ public class ReportComposite extends Composite implements TabTextView{
 		table.setLayoutData(data);
 
 		final FormData frmSash = new FormData();
-		frmSash.top = new FormAttachment(0, Math.max(minTableHeight, 48));
+		frmSash.top = new FormAttachment(0, Math.max(minTableHeight, Config.getReportTableHeight()));
 		frmSash.left = new FormAttachment(0);
 		frmSash.right = new FormAttachment(100);
 		sash.setLayoutData(frmSash);
@@ -190,6 +190,7 @@ public class ReportComposite extends Composite implements TabTextView{
 					frmSash.top = new FormAttachment(0, e.y);
 					layout();
 				}
+				Config.setReportTableHeight(e.y);
 			}
 		});
 
