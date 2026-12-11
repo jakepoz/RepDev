@@ -25,6 +25,8 @@ import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.CTabItem;
 import org.eclipse.swt.custom.StyledText;
 import org.eclipse.swt.custom.TableEditor;
+import org.eclipse.swt.events.ControlAdapter;
+import org.eclipse.swt.events.ControlEvent;
 import org.eclipse.swt.events.KeyAdapter;
 import org.eclipse.swt.events.KeyEvent;
 import org.eclipse.swt.events.SelectionAdapter;
@@ -38,7 +40,10 @@ import org.eclipse.swt.layout.FormData;
 import org.eclipse.swt.layout.FormLayout;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Link;
+import org.eclipse.swt.widgets.Listener;
+import org.eclipse.swt.widgets.Sash;
 import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableColumn;
 import org.eclipse.swt.widgets.TableItem;
@@ -160,15 +165,47 @@ public class ReportComposite extends Composite implements TabTextView{
 		col.setText("Options");
 		col.setWidth(200);
 		
+		final Sash sash = new Sash(this, SWT.HORIZONTAL | SWT.SMOOTH);
+		final int minTableHeight = table.getHeaderHeight() + 2 * table.getBorderWidth();
+
 		FormData data = new FormData();
 		data.left = new FormAttachment(0);
 		data.right = new FormAttachment(100);
 		data.top = new FormAttachment(0);
-		data.height = 48;
+		data.bottom = new FormAttachment(sash);
 		table.setLayoutData(data);
 
+		final FormData frmSash = new FormData();
+		frmSash.top = new FormAttachment(0, Math.max(minTableHeight, 48));
+		frmSash.left = new FormAttachment(0);
+		frmSash.right = new FormAttachment(100);
+		sash.setLayoutData(frmSash);
+
+		sash.addListener(SWT.Selection, new Listener() {
+			public void handleEvent(Event e) {
+				if (e.y < minTableHeight)
+					e.y = minTableHeight;
+
+				if (e.y != sash.getBounds().y) {
+					frmSash.top = new FormAttachment(0, e.y);
+					layout();
+				}
+			}
+		});
+
+		// Keep the sash on screen when the window shrinks below the table height
+		addControlListener(new ControlAdapter() {
+			public void controlResized(ControlEvent e) {
+				int max = getClientArea().height - sash.computeSize(SWT.DEFAULT, SWT.DEFAULT).y;
+				if (max >= minTableHeight && frmSash.top.offset > max) {
+					frmSash.top = new FormAttachment(0, max);
+					layout();
+				}
+			}
+		});
+
 		FormData frmTxt = new FormData();
-		frmTxt.top = new FormAttachment(table);
+		frmTxt.top = new FormAttachment(sash);
 		frmTxt.left = new FormAttachment(0);
 		frmTxt.right = new FormAttachment(100);
 		frmTxt.bottom = new FormAttachment(100);
