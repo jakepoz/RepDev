@@ -69,6 +69,7 @@ public class Config implements Serializable {
 	private int sashHSize, sashVSize;
 	private int splitOrientation = 0;
 	private int splitWeight = 0;
+	private int reportTableHeight = 0;
 	private boolean backupProjectFiles = false;
 	private String noErrorCheckSuffix = ".PRO,.SET,.DEF,.INC";
 	private String noErrorCheckPrefix = "INC.";
@@ -430,6 +431,22 @@ public class Config implements Serializable {
 
 	public static void setSplitWeight(int weight) {
 		me.splitWeight = weight;
+	}
+
+	/**
+	 * Returns the height of the report table in the report view.
+	 * @return height, 48 when unset
+	 */
+	public static int getReportTableHeight() {
+		return me.reportTableHeight == 0 ? 48 : me.reportTableHeight;
+	}
+
+	/**
+	 * Set the height of the report table in the report view.
+	 * @param height
+	 */
+	public static void setReportTableHeight(int height) {
+		me.reportTableHeight = height;
 	}
 	
 	/**
